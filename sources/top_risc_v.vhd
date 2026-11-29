@@ -109,23 +109,23 @@ architecture Behavioral of top_risc_v is
     signal for_a_signal            : std_logic_vector(1 downto 0);   -- Output of Forwarding Unit
     signal for_b_signal            : std_logic_vector(1 downto 0);   -- Output of Forwarding Unit
     --------------------------------------------------------------------------------------------------------
-    --------------------- MUX SİGNALS ----------------------------------------------------------------------
+    --------------------- MUX SIGNALS ----------------------------------------------------------------------
     signal muxA_signal              : std_logic_vector(31 downto 0);  -- Output of MUX A
     signal MuxB_signal              : std_logic_vector(31 downto 0);  -- Output of MUX B in EX
     signal MuxB_signal_2            : std_logic_vector(31 downto 0);  -- Output of MUX B in MEM
     signal operand1_signal          : std_logic_vector(31 downto 0);  -- Output of Operand_mux
     signal operand2_signal          : std_logic_vector(31 downto 0);  -- Output of Operand_mux
-    --------------------- MUX SİGNALS ----------------------------------------------------------------------
+    --------------------- MUX SIGNALS ----------------------------------------------------------------------
     --------------------------------------------------------------------------------------------------------
     signal ALU_Result_signal        : std_logic_vector(31 downto 0);  -- Output of ALU
     signal ALU_Result_signal_2      : std_logic_vector(31 downto 0);  -- Output of ALU in MEM
     signal ALU_Result_signal_3      : std_logic_vector(31 downto 0);  -- Output of ALU in WB
-    signal ALU_control_signal       : std_logic_vector(3 downto 0);  -- Output of ALU_Control
+    signal ALU_control_signal       : std_logic_vector(3 downto 0);   -- Output of ALU_Control
     signal read_data_signal         : std_logic_vector(31 downto 0);  -- Output of Memory
     signal read_data_signal_2       : std_logic_vector(31 downto 0);  -- Output of Memory in WB
     signal write_register_signal    : std_logic_vector(31 downto 0);  -- Output of WB_Mux   
-    signal flush_signal             : std_logic; -- will be defined as Branch_Taken OR Jump
-    signal mem_fwd_signal           : std_logic_vector(31 downto 0);  -- MEM'den forward edilecek doğru sonuç (ALU / imm / PC+4)
+    signal flush_signal             : std_logic;                      -- will be defined as Branch_Taken OR Jump
+    signal mem_fwd_signal           : std_logic_vector(31 downto 0);  -- Forwarding from MEM
     ---------------------------------------------------------------------------------------------------------
     ---------------------------------------------------------------------------------------------------------
     signal opcode_signal            : std_logic_vector(6 downto 0);  -- Created from Instruction
@@ -181,9 +181,6 @@ comparator_inst: entity work.comparator
         rs2     => muxB_signal,
         funct3  => funct3_signal_2,
         taken   => Branch_taken_signal
--- will be taken care later
-
-
     );
 control_Signals_inst: entity work.control_signals
     port map(
@@ -465,7 +462,6 @@ wb_mux_inst: entity work.wb_mux
     
     );
     
--- MEM aşamasından forward edilecek değer: wb_mux ile aynı seçim
 with mem_to_reg_3 select
     mem_fwd_signal <= inst0_signal_4      when "10",    -- JAL/JALR: PC+4
                       imm_signal_3        when "11",    -- LUI: imm
